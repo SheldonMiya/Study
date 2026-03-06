@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>リアルタイム共有メモ</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #f0f2f5;
+      }
+      h1 {
+        font-size: 1.2rem;
+        color: #333;
+      }
+      textarea {
+        width: 100%;
+        height: 70vh;
+        padding: 15px;
+        font-size: 16px; /* iPhoneでズームされないように16px以上を推奨 */
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+        outline: none;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .status {
+        font-size: 0.8rem;
+        color: #666;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>📝 リアルタイム共有メモ</h1>
+    <textarea
+      id="memo"
+      placeholder="ここに入力すると同期されます..."
+    ></textarea>
+    <p class="status" id="status">状態: 接続中...</p>
+
+    <!-- Socket.ioのクライアントライブラリ（自動で配信されます） -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const memoArea = document.getElementById("memo");
+      const statusText = document.getElementById("status");
+
+      // サーバーから初期データを受け取る
+      socket.on("init-text", (text) => {
+        memoArea.value = text;
+        statusText.innerText = "状態: 同期済み";
+      });
+
+      // 文字を入力するたびにサーバーへ送信
+      memoArea.addEventListener("input", (e) => {
+        const text = e.target.value;
+        socket.emit("text-update", text);
+      });
+
+      // 他の人が入力した内容を受け取って反映
+      socket.on("text-update", (text) => {
+        memoArea.value = text;
+      });
+
+      // 接続状態の表示
+      socket.on("connect", () => (statusText.innerText = "状態: 接続中"));
+      socket.on(
+        "disconnect",
+        () => (statusText.innerText = "状態: 切断されました")
+      );
+    </script>
+  </body>
+</html>

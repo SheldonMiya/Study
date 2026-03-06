@@ -1,0 +1,30 @@
+{
+  "name": "Node.js Real-time Memo",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  // コンテナ内の3000番ポートをローカルPCの3000番として公開
+  "forwardPorts": [3000],
+
+  // コンテナ作成時に実行するコマンド (自動でnpm installを実行)
+  "postCreateCommand": "npm install",
+
+  // VS Code内の便利な設定
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",      // Linter
+        "esbenp.prettier-vscode",      // コード整形
+        "dsznajder.es7-react-js-snippets" // スニペット
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+      }
+    }
+  },
+
+  // コンテナを root 以外のユーザーで実行（セキュリティ上の推奨）
+  "remoteUser": "node"
+}
